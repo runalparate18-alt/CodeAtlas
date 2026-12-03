@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — CodeAtlas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ADC6FF',
+        'on-primary': '#002E6A',
+        'primary-container': '#4D8EFF',
+        'on-primary-container': '#001C46',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#3C0091',
+        'secondary-container': '#571BC1',
+        'on-secondary-container': '#E9DDFF',
+        'tertiary': '#FFB786',
+        'on-tertiary': '#502400',
+        'tertiary-container': '#DF7412',
+        'on-tertiary-container': '#351600',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'info': '#60A5FA',
+        'on-info': '#082F49',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-dim': '#0B1326',
+        'surface-bright': '#31394D',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'surface-variant': '#424754',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424754',
+        'inverse-surface': '#DAE2FD',
+        'inverse-on-surface': '#283044',
+        'inverse-primary': '#005AC2',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[1024px] flex flex-col items-center justify-center px-gutter-md py-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+      <!-- Brand Header -->
+      <a href="../landing/LandingPage.html" class="flex items-center justify-center gap-gutter-sm self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+        <span class="w-9 h-9 rounded bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">hub</span>
+        </span>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">CodeAtlas</span>
+      </a>
+
+      <!-- Centered Auth Card -->
+      <article class="bg-surface-container border border-outline-variant/60 rounded-md p-gutter-xl shadow-xl flex flex-col gap-gutter-lg">
+        <header class="flex flex-col gap-gutter-xs text-center">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Welcome back</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Log in to access your indexed repositories and AI threads.</p>
+        </header>
+
+        <form action="../dashboard/Dashboard.html" class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-outline text-title-md absolute left-gutter-md pointer-events-none" aria-hidden="true">mail</span>
+              <input type="email" autocomplete="email" placeholder="elena@codeatlas.dev" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            </div>
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs w-full">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+              <a href="#" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Forgot password?</a>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-outline text-title-md absolute left-gutter-md pointer-events-none" aria-hidden="true">lock</span>
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-10 pr-10 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              <button type="button" aria-label="Toggle password visibility" onclick="const i=document.getElementById(&#39;login-password&#39;); i.type = i.type === &#39;password&#39; ? &#39;text&#39; : &#39;password&#39;;" class="absolute right-gutter-sm text-outline hover:text-on-surface p-gutter-xs rounded">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change mt-gutter-xs">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Log In</span>
+          </button>
+        </form>
+
+        <footer class="pt-gutter-md border-t border-outline-variant/40 text-center">
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Don&#39;t have an account?
+            <a href="../register/Register.html" class="font-label text-label-md text-primary hover:underline ml-gutter-xs" data-design-text-token="label-md">Create an account</a>
+          </p>
+        </footer>
+      </article>
+    </div>
+  </main>
+
+
+</body></html>
