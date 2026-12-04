@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const CAPABILITY_HIGHLIGHTS = [
   'AST-aware chunking',
@@ -9,14 +10,13 @@ const CAPABILITY_HIGHLIGHTS = [
 /**
  * Hero section with GitHub repository URL input and interactive RAG preview card.
  */
-export function HeroSection({ onSubmitRepo }) {
+export function HeroSection() {
   const [repoUrl, setRepoUrl] = useState('https://github.com/vercel/next.js');
+  const navigate = useNavigate();
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (onSubmitRepo) {
-      onSubmitRepo(repoUrl.trim());
-    }
+    navigate('/repositories/add', { state: { prefillUrl: repoUrl.trim() } });
   };
 
   return (

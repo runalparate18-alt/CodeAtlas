@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 /**
  * Sticky top navigation bar for the CodeAtlas landing page.
  */
@@ -5,8 +7,8 @@ export function LandingHeader() {
   return (
     <header className="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant/50">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-        <a
-          href="#top"
+        <Link
+          to="/"
           className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
         >
           <span className="w-8 h-8 rounded bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
@@ -17,7 +19,7 @@ export function LandingHeader() {
           <span className="font-headline text-headline-sm text-on-surface">
             CodeAtlas
           </span>
-        </a>
+        </Link>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xl">
           <a
@@ -32,27 +34,27 @@ export function LandingHeader() {
           >
             Workflow
           </a>
-          <a
-            href="#hero-input"
+          <Link
+            to="/dashboard"
             className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
           >
             Dashboard
-          </a>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-gutter-sm shrink-0">
-          <a
-            href="#login"
+          <Link
+            to="/login"
             className="inline-flex items-center justify-center shrink-0 px-gutter-sm sm:px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change"
           >
             <span className="font-label text-label-lg whitespace-nowrap">Log In</span>
-          </a>
-          <a
-            href="#register"
+          </Link>
+          <Link
+            to="/register"
             className="inline-flex items-center justify-center gap-gutter-sm shrink-0 px-gutter-sm sm:px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change"
           >
             <span className="font-label text-label-lg whitespace-nowrap">Get Started</span>
-          </a>
+          </Link>
         </div>
       </div>
     </header>
