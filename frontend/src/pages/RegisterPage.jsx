@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
@@ -7,18 +7,28 @@ import { useApp } from '../context/AppContext';
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const { updateUser } = useApp();
+  const { register, isAuthenticated } = useApp();
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setApiError('');
     const nextErrors = {};
     if (!name.trim() || name.trim().length < 2) {
-      nextErrors.name = 'Enter your full name.';
+      nextErrors.name = 'Enter your full name (at least 2 characters).';
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = 'Enter a valid work email address.';
@@ -31,9 +41,16 @@ export function RegisterPage() {
     }
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) {
-      updateUser({ name: name.trim(), email: email.trim() });
-      navigate('/dashboard');
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await register({ name: name.trim(), email: email.trim(), password });
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setApiError(err.message || 'Registration failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -54,6 +71,15 @@ export function RegisterPage() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
+        {apiError && (
+          <div
+            role="alert"
+            className="rounded bg-error-container/80 border border-error/40 px-gutter-md py-gutter-sm font-body text-body-sm text-on-error-container"
+          >
+            {apiError}
+          </div>
+        )}
+
         <InputField
           label="Full name"
           type="text"
@@ -95,8 +121,13 @@ export function RegisterPage() {
           error={errors.confirmPassword}
         />
 
-        <Button type="submit" variant="primary" className="w-full mt-gutter-xs">
-          Create Account
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={submitting}
+          className="w-full mt-gutter-xs"
+        >
+          {submitting ? 'Creating Account...' : 'Create Account'}
         </Button>
       </form>
     </AuthLayout>

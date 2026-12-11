@@ -31,28 +31,32 @@ export function AddRepositoryPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { addRepository } = useApp();
-  const initialUrl =
-    location.state?.prefillUrl || 'https://github.com/stripe/stripe-node';
 
+  const initialUrl = location.state?.prefillUrl || '';
   const [url, setUrl] = useState(initialUrl);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState('');
 
   const parsed = useMemo(() => parseGitHubUrl(url), [url]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
+    setApiError('');
     if (!parsed.valid) return;
 
-    addRepository({
-      owner: parsed.owner,
-      name: parsed.name,
-      url: parsed.cleanUrl,
-      branch: parsed.name === 'stripe-node' ? 'master' : 'main',
-      language: 'TypeScript',
-      totalFiles: parsed.name === 'stripe-node' ? 1248 : 640,
-    });
-    navigate('/repositories/indexing');
+    setSubmitting(true);
+    try {
+      const repo = await addRepository(parsed.cleanUrl);
+      navigate('/repositories/indexing', {
+        state: { repoId: repo._id, autoStart: true },
+      });
+    } catch (err) {
+      setApiError(err.message || 'Failed to add repository.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -73,8 +77,8 @@ export function AddRepositoryPage() {
               Add Repository
             </h1>
             <p className="font-body text-body-md text-on-surface-variant">
-              Connect a GitHub repository to parse its AST, generate vector embeddings, and
-              enable AI Q&amp;A.
+              Connect a public GitHub repository to parse its source files, generate
+              embeddings, and enable AI Q&amp;A.
             </p>
           </header>
 
@@ -82,23 +86,35 @@ export function AddRepositoryPage() {
             {/* URL Form & Validation State */}
             <section className="lg:col-span-7 bg-surface-container border border-outline-variant/60 rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
               <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
+                {apiError && (
+                  <div
+                    role="alert"
+                    className="rounded bg-error-container/80 border border-error/40 px-gutter-md py-gutter-sm font-body text-body-sm text-on-error-container"
+                  >
+                    {apiError}
+                  </div>
+                )}
+
                 <InputField
                   label="GitHub Repository URL"
                   icon="link"
                   type="url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://github.com/owner/repository"
+                  placeholder="https://github.com/expressjs/cors"
                   inputClassName="font-mono text-mono-md"
-                  error={!parsed.valid && (submitted || url.trim().length > 0) ? parsed.error : undefined}
+                  error={
+                    !parsed.valid && (submitted || url.trim().length > 0)
+                      ? parsed.error
+                      : undefined
+                  }
                   successText={
                     parsed.valid
-                      ? 'Valid GitHub repository detected and accessible.'
+                      ? 'Valid GitHub repository URL format.'
                       : undefined
                   }
                 />
 
-                {/* Repository Validation State Card */}
                 {parsed.valid && (
                   <div className="bg-surface-container-low border border-outline-variant/60 rounded p-gutter-md flex flex-col gap-gutter-sm">
                     <div className="flex items-center justify-between gap-gutter-sm">
@@ -115,39 +131,10 @@ export function AddRepositoryPage() {
                       </div>
                       <Badge status="Public" showDot={false} />
                     </div>
-
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      {parsed.slug === 'stripe/stripe-node'
-                        ? 'Official Node.js library for the Stripe API.'
-                        : `Public GitHub repository ready for AST parsing and vector indexing.`}
+                      GitHub metadata, default branch, and eligible files will be fetched
+                      from GitHub when you add this repository.
                     </p>
-
-                    <div className="grid grid-cols-3 gap-gutter-sm pt-gutter-xs border-t border-outline-variant/40">
-                      <div className="flex flex-col">
-                        <span className="font-label text-label-sm text-outline">
-                          Default Branch
-                        </span>
-                        <span className="font-mono text-mono-sm text-on-surface">
-                          {parsed.name === 'stripe-node' ? 'master' : 'main'}
-                        </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-label text-label-sm text-outline">
-                          Indexable Files
-                        </span>
-                        <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                          {parsed.name === 'stripe-node' ? '1,248' : '~640'}
-                        </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-label text-label-sm text-outline">
-                          Primary Lang
-                        </span>
-                        <span className="font-mono text-mono-sm text-on-surface">
-                          TypeScript
-                        </span>
-                      </div>
-                    </div>
                   </div>
                 )}
 
@@ -158,14 +145,19 @@ export function AddRepositoryPage() {
                   >
                     Cancel
                   </Link>
-                  <Button type="submit" variant="primary" className="px-gutter-lg">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={submitting}
+                    className="px-gutter-lg"
+                  >
                     <span
                       className="material-symbols-outlined text-title-md"
                       aria-hidden="true"
                     >
                       add
                     </span>
-                    <span>Add Repository</span>
+                    <span>{submitting ? 'Adding...' : 'Add Repository'}</span>
                   </Button>
                 </div>
               </form>
@@ -189,8 +181,7 @@ export function AddRepositoryPage() {
                       Paste a GitHub URL
                     </span>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      Enter any public repository URL or a private repository authorized
-                      via your GitHub connection.
+                      Enter any public GitHub repository URL.
                     </p>
                   </div>
                 </li>
@@ -203,11 +194,11 @@ export function AddRepositoryPage() {
                   </span>
                   <div className="flex flex-col gap-gutter-xs">
                     <span className="font-title text-title-md text-on-surface">
-                      Automatic validation
+                      Automatic filtering
                     </span>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      CodeAtlas verifies branch access, ignores lockfiles and build
-                      artifacts, and estimates file count.
+                      CodeAtlas excludes dependencies, lockfiles, build output, and
+                      oversized files automatically.
                     </p>
                   </div>
                 </li>
@@ -223,8 +214,8 @@ export function AddRepositoryPage() {
                       Index &amp; query
                     </span>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      Source files are chunked by AST symbol and indexed for instant RAG
-                      retrieval with line citations.
+                      Source files are chunked, embedded with Gemini, and stored in
+                      ChromaDB for grounded RAG Q&amp;A.
                     </p>
                   </div>
                 </li>

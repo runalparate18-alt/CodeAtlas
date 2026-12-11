@@ -1,5 +1,3 @@
-const env = require('../config/env');
-
 /**
  * Handle unknown routes (404).
  */
@@ -12,6 +10,7 @@ function notFoundHandler(req, res) {
 
 /**
  * Centralized Express error handler.
+ * Never exposes stack traces, secrets, or connection strings to clients.
  */
 function errorHandler(err, _req, res, _next) {
   let statusCode = err.statusCode || 500;
@@ -41,11 +40,25 @@ function errorHandler(err, _req, res, _next) {
     message = details[0]?.message || 'Database validation failed.';
   }
 
+  // MongoDB Atlas connectivity / TLS / server selection errors
+  if (
+    err.name === 'MongoServerSelectionError' ||
+    err.name === 'MongoNetworkError' ||
+    /SSL routines|tlsv1 alert/i.test(message)
+  ) {
+    statusCode = 503;
+    message =
+      'Database connection is temporarily unavailable. Please check MongoDB Atlas network access and try again.';
+  }
+
+  if (!err.isOperational) {
+    console.error(`[Error ${statusCode}] ${err.name}: ${err.message}`);
+  }
+
   res.status(statusCode).json({
     success: false,
     message,
     ...(details ? { details } : {}),
-    ...(env.nodeEnv === 'development' && !err.isOperational ? { stack: err.stack } : {}),
   });
 }
 

@@ -94,14 +94,14 @@ export function Sidebar({ isOpenMobile, onCloseMobile }) {
         className="pt-gutter-md border-t border-outline-variant/40 flex items-center gap-gutter-sm px-gutter-xs hover:opacity-90 transition-opacity"
       >
         <div className="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0">
-          {user.initials}
+          {user?.initials || 'CA'}
         </div>
         <div className="flex flex-col min-w-0">
           <span className="font-label text-label-md text-on-surface truncate">
-            {user.name}
+            {user?.name || 'CodeAtlas User'}
           </span>
           <span className="font-body text-body-sm text-outline truncate">
-            {user.email}
+            {user?.email || ''}
           </span>
         </div>
       </Link>
