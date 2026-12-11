@@ -7,12 +7,13 @@ const codeProcessor = require('./codeProcessor');
 const embeddingService = require('./embeddingService');
 const vectorService = require('./vectorService');
 
-const EMBED_BATCH_SIZE = 15;
+const EMBED_BATCH_SIZE = 5;
 
 /**
  * Fetch, filter, chunk, embed, and store a repository in ChromaDB.
  */
 async function indexRepository(repository) {
+  const isResume = repository.status === 'failed';
   repository.status = 'indexing';
   repository.errorMessage = '';
   await repository.save();
@@ -54,18 +55,24 @@ async function indexRepository(repository) {
       processedFiles += 1;
     }
 
-    // Remove stale vectors before upserting new ones
-    await vectorService.deleteRepositoryChunks(repository._id);
+    // Only clear prior vectors on a fresh index; on failed resume, deterministic chunkIds upsert idempotently
+    if (!isResume) {
+      await vectorService.deleteRepositoryChunks(repository._id);
+    }
 
+    let storedChunks = 0;
     for (let i = 0; i < allChunks.length; i += EMBED_BATCH_SIZE) {
       const batch = allChunks.slice(i, i + EMBED_BATCH_SIZE);
       const vectors = await embeddingService.embedTexts(batch.map((c) => c.text));
       await vectorService.upsertChunks(batch, vectors);
+      storedChunks += batch.length;
+      repository.totalChunks = storedChunks;
+      await repository.save();
     }
 
     repository.status = 'completed';
     repository.indexedFiles = processedFiles;
-    repository.totalChunks = allChunks.length;
+    repository.totalChunks = storedChunks;
     repository.lastIndexedAt = new Date();
     await repository.save();
 
