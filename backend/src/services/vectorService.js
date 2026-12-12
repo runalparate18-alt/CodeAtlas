@@ -1,22 +1,52 @@
-const { getCodeCollection } = require('../config/chroma');
+const env = require('../config/env');
+const { getZillizClient } = require('../config/zilliz');
 const AppError = require('../utils/AppError');
 
+const OUTPUT_FIELDS = [
+  'chunkId',
+  'repositoryId',
+  'filePath',
+  'language',
+  'chunkIndex',
+  'startLine',
+  'endLine',
+  'text',
+];
+
+function sanitizeFilterValue(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 /**
- * Store chunk texts, embeddings, and metadata in ChromaDB.
+ * Upsert code chunk vectors and metadata into Zilliz Cloud (Milvus).
  */
 async function upsertChunks(chunks, embeddings) {
   if (!chunks.length) return;
 
   try {
-    const collection = await getCodeCollection();
-    await collection.upsert({
-      ids: chunks.map((c) => c.chunkId),
-      embeddings,
-      documents: chunks.map((c) => c.text),
-      metadatas: chunks.map((c) => c.metadata),
+    const client = getZillizClient();
+    const data = chunks.map((chunk, idx) => {
+      const meta = chunk.metadata || {};
+      return {
+        chunkId: String(chunk.chunkId),
+        vector: embeddings[idx],
+        text: String(chunk.text || ''),
+        repositoryId: String(meta.repositoryId || ''),
+        filePath: String(meta.filePath || ''),
+        language: String(meta.language || 'text'),
+        chunkIndex: Number(meta.chunkIndex ?? 0),
+        startLine: Number(meta.startLine ?? 0),
+        endLine: Number(meta.endLine ?? 0),
+      };
+    });
+
+    await client.upsert({
+      collection_name: env.zillizCollection,
+      data,
     });
   } catch (error) {
-    throw new AppError(`ChromaDB upsert failed: ${error.message}`, 502);
+    if (error instanceof AppError) throw error;
+    throw new AppError(`Zilliz upsert failed: ${error.message}`, 502);
   }
 }
 
@@ -25,23 +55,33 @@ async function upsertChunks(chunks, embeddings) {
  */
 async function queryRepositoryChunks({ repositoryId, queryEmbedding, topK = 5 }) {
   try {
-    const collection = await getCodeCollection();
-    const results = await collection.query({
-      queryEmbeddings: [queryEmbedding],
-      nResults: topK,
-      where: { repositoryId: String(repositoryId) },
+    const client = getZillizClient();
+    const safeRepoId = sanitizeFilterValue(repositoryId);
+
+    const response = await client.search({
+      collection_name: env.zillizCollection,
+      data: [queryEmbedding],
+      limit: topK,
+      filter: `repositoryId == "${safeRepoId}"`,
+      output_fields: OUTPUT_FIELDS,
     });
 
-    const docs = results.documents?.[0] || [];
-    const metas = results.metadatas?.[0] || [];
-    const distances = results.distances?.[0] || [];
-
-    return docs.map((text, idx) => ({
-      text,
-      metadata: metas[idx] || {},
-      score: typeof distances[idx] === 'number' ? Number((1 - distances[idx]).toFixed(4)) : null,
+    const hits = Array.isArray(response?.results) ? response.results : [];
+    return hits.map((hit) => ({
+      text: hit.text || '',
+      metadata: {
+        chunkId: hit.chunkId,
+        repositoryId: hit.repositoryId,
+        filePath: hit.filePath,
+        language: hit.language,
+        chunkIndex: hit.chunkIndex,
+        startLine: hit.startLine || null,
+        endLine: hit.endLine || null,
+      },
+      score: typeof hit.score === 'number' ? Number(hit.score.toFixed(4)) : null,
     }));
   } catch (error) {
+    if (error instanceof AppError) throw error;
     throw new AppError(`Vector retrieval failed: ${error.message}`, 502);
   }
 }
@@ -51,11 +91,15 @@ async function queryRepositoryChunks({ repositoryId, queryEmbedding, topK = 5 })
  */
 async function deleteRepositoryChunks(repositoryId) {
   try {
-    const collection = await getCodeCollection();
-    await collection.delete({
-      where: { repositoryId: String(repositoryId) },
+    const client = getZillizClient();
+    const safeRepoId = sanitizeFilterValue(repositoryId);
+
+    await client.delete({
+      collection_name: env.zillizCollection,
+      filter: `repositoryId == "${safeRepoId}"`,
     });
   } catch (error) {
+    if (error instanceof AppError) throw error;
     throw new AppError(`Failed to delete repository vectors: ${error.message}`, 502);
   }
 }

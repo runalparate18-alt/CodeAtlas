@@ -14,6 +14,9 @@ const env = {
   geminiEmbeddingModel: process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001',
   chromaUrl: process.env.CHROMA_URL || 'http://localhost:8000',
   chromaCollection: process.env.CHROMA_COLLECTION || 'codeatlas_chunks',
+  zillizUri: process.env.ZILLIZ_URI || '',
+  zillizToken: process.env.ZILLIZ_TOKEN || '',
+  zillizCollection: process.env.ZILLIZ_COLLECTION || 'codeatlas_chunks',
   githubToken: process.env.GITHUB_TOKEN || '',
 };
 
